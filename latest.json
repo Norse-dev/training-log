@@ -1,7 +1,7 @@
 {
-  "version": "2.24",
-  "file": "Training Log 2.24.msi",
-  "size": 2198016,
-  "sha256": "eede231a6121056b9a1d08a15e8639f36c4eff9a461f096d4f6c751961e2983d",
-  "notes": "- Using more than one computer: if your OneDrive already has a Training Log folder (in Documents or at the top of OneDrive), a new install uses it, so all your computers share one log. A log already in Documents on that computer is never replaced.\n- If you log on two computers, the app combines the changes instead of overwriting, and refreshes when you come back to the window.\n- If OneDrive made extra copies because of a sync clash, the app offers to add what's missing from them.\n- Settings shows when your log is saved in OneDrive."
+  "version": "2.25",
+  "file": "Training Log 2.25.msi",
+  "size": 2209792,
+  "sha256": "da7dd146d841e87e276c2aa540ef3337cb815331d6aaa854f6087a7705673898",
+  "notes": "- The Globe now has a street map. Roads, towns, rivers, parks and buildings appear as you zoom in and take over from the dots, in the app's dark style. Your routes and pins stay on top.\n- Map data from OpenStreetMap via OpenFreeMap. Places you've viewed are saved so they still show offline.\n- The bar at the bottom says \"saved in OneDrive\" when your log is in OneDrive."
 }

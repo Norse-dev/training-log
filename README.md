@@ -13,4 +13,4 @@ Download the newest installer from the **[releases folder](https://github.com/No
 
 Windows may show "Windows protected your PC" because the installer isn't code-signed. Click **More info** and then **Run anyway**.
 
-Town and city names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
+Town and city names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0). The street map on the Globe uses [OpenFreeMap](https://openfreemap.org/) tiles: © [OpenMapTiles](https://www.openmaptiles.org/), data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
