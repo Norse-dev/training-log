@@ -4,7 +4,7 @@ A Windows app for logging training: workouts, heart rate, effort, time at each l
 
 ## Download
 
-Get the newest installer from **[Releases](https://github.com/Norse-dev/training-log/releases/latest)**: download `Training Log X.Y.msi` and open it.
+Download the newest installer from the **[releases folder](https://github.com/Norse-dev/training-log/tree/main/releases)** (the highest version number, `Training Log X.Y.msi`), then open it. `latest.json` says which one is newest.
 
 - Installs for your Windows user only (no admin needed), with a Start menu entry and an optional desktop shortcut.
 - Your workouts are kept in `Documents\Training Log`. Updating or uninstalling the app never touches them.
