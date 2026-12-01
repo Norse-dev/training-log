@@ -1,7 +1,7 @@
 {
-  "version": "2.22",
-  "file": "Training Log 2.22.msi",
+  "version": "2.23",
+  "file": "Training Log 2.23.msi",
   "size": 2195456,
-  "sha256": "db0146eedc2765c7e2332ead40f6fea434fa1844b8055af98873649bde1d5e79",
-  "notes": "- The app now tells you when a new version is out and installs it for you. Your workouts stay where they are.\n- Settings has a \"Check for updates\" button, and you can turn the automatic check off.\n- Save, Cancel and Delete in Log a session and Rest day work on the first click.\n- The app creates its data folder by itself if it's missing."
+  "sha256": "0b0e584181f37ec43cc39c7b21a3aec8a4d71372d650cf26831cfd87a3f00809",
+  "notes": "- Buttons across the app (the page tabs, Log a session, Rest day, tags and Settings) respond to every click.\n- Includes everything from 2.22: automatic updates, Check for updates in Settings, and a data folder that's created by itself."
 }
