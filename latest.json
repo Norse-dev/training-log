@@ -1,7 +1,7 @@
 {
-  "version": "2.25",
-  "file": "Training Log 2.25.msi",
-  "size": 2209792,
-  "sha256": "da7dd146d841e87e276c2aa540ef3337cb815331d6aaa854f6087a7705673898",
-  "notes": "- The Globe now has a street map. Roads, towns, rivers, parks and buildings appear as you zoom in and take over from the dots, in the app's dark style. Your routes and pins stay on top.\n- Map data from OpenStreetMap via OpenFreeMap. Places you've viewed are saved so they still show offline.\n- The bar at the bottom says \"saved in OneDrive\" when your log is in OneDrive."
+  "version": "2.26",
+  "file": "Training Log 2.26.msi",
+  "size": 2211328,
+  "sha256": "9f26051b8263df4fb671ce2549952088078c92305685de57c850484e17759d8a",
+  "notes": "- The detailed street map now shows only around places you've worked out (your routes and location pins). Everywhere else keeps the dotted globe.\n- Motorways and interstates are the same gray as other roads.\n- Log a session has a seconds box for duration. Times with seconds show as 45m30s, and pace uses them.\n- Clicking into a number box selects the number, so typing replaces it."
 }
