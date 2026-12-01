@@ -8,7 +8,10 @@
   // the street map fades in between these zooms, the dots and coastlines fade out (as on the PC)
   const IN0 = 2.6, IN1 = 5.2;
   const fadeIn = (max = 1) => ['interpolate', ['linear'], ['zoom'], IN0, 0, IN1, max];
-  const GROUP_MAX = 1;   // numbered bubbles only below this zoom (whole globe and further out)
+  // numbered bubbles only below this zoom; set with the slider in Settings (1 = whole globe, 0 = never)
+  let groupZoom = (() => { try { const v = parseFloat(localStorage.getItem('tl.groupZoom')); return isFinite(v) ? v : 1; } catch (_) { return 1; } })();
+  const clusterMax = () => Math.max(1, Math.ceil(groupZoom));   // MapLibre treats 0 as "not set"
+  const GROUPED = ['cluster-glow', 'cluster', 'cluster-n', 'pin-glow0', 'pin0'], SINGLE = ['pin-glow', 'pin'];
   const fadeOut = (max = 1) => ['interpolate', ['linear'], ['zoom'], IN0, max, IN1, 0];
 
   let libPromise = null;
@@ -100,9 +103,9 @@
         omt: { type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' },
         dots: { type: 'geojson', data: world.dots }, coast: { type: 'geojson', data: world.coast }, grat: { type: 'geojson', data: world.grat },
         routes: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, lineMetrics: false },
-        acts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 1 },
+        acts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: clusterMax() },
         // the same clusters again, only for the numbers: if the label font can't load, the bubbles still show
-        actsN: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 1 },
+        actsN: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: clusterMax() },
         // every workout on its own, used from zoom 1 in (bubbles only at the farthest zoom, as William asked)
         pins: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
       },
@@ -134,13 +137,13 @@
         // workouts
         { id: 'route-glow', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 3, 12, 9], 'line-opacity': 0.18, 'line-blur': 2 } },
         { id: 'route', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1.4, 12, 3.2, 16, 4.5], 'line-opacity': 0.92 } },
-        { id: 'cluster-glow', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['has', 'point_count'], paint: { 'circle-color': '#7c6ce0', 'circle-opacity': 0.25, 'circle-radius': ['step', ['get', 'point_count'], 20, 10, 24, 50, 28], 'circle-blur': 0.6 } },
-        { id: 'cluster', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['has', 'point_count'], paint: { 'circle-color': rgb(36, 34, 48), 'circle-stroke-color': rgb(240, 240, 240, 0.8), 'circle-stroke-width': 1.2, 'circle-radius': ['step', ['get', 'point_count'], 13, 10, 16, 50, 19] } },
-        { id: 'cluster-n', type: 'symbol', source: 'actsN', maxzoom: GROUP_MAX, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#f0f0f0' } },
-        { id: 'pin-glow0', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'pin']], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.25, 'circle-radius': 12, 'circle-blur': 0.7 } },
-        { id: 'pin0', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['case', ['==', ['get', 'kind'], 'pin'], ['get', 'color'], rgb(169, 211, 126)], 'circle-radius': ['case', ['==', ['get', 'kind'], 'pin'], 6, 3.5], 'circle-stroke-color': '#131313', 'circle-stroke-width': 1.5 } },
-        { id: 'pin-glow', type: 'circle', source: 'pins', minzoom: GROUP_MAX, filter: ['==', ['get', 'kind'], 'pin'], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.25, 'circle-radius': 12, 'circle-blur': 0.7 } },
-        { id: 'pin', type: 'circle', source: 'pins', minzoom: GROUP_MAX, paint: { 'circle-color': ['case', ['==', ['get', 'kind'], 'pin'], ['get', 'color'], rgb(169, 211, 126)], 'circle-radius': ['case', ['==', ['get', 'kind'], 'pin'], 6, 3.5], 'circle-stroke-color': '#131313', 'circle-stroke-width': 1.5 } }
+        { id: 'cluster-glow', type: 'circle', source: 'acts', maxzoom: groupZoom, filter: ['has', 'point_count'], paint: { 'circle-color': '#7c6ce0', 'circle-opacity': 0.25, 'circle-radius': ['step', ['get', 'point_count'], 20, 10, 24, 50, 28], 'circle-blur': 0.6 } },
+        { id: 'cluster', type: 'circle', source: 'acts', maxzoom: groupZoom, filter: ['has', 'point_count'], paint: { 'circle-color': rgb(36, 34, 48), 'circle-stroke-color': rgb(240, 240, 240, 0.8), 'circle-stroke-width': 1.2, 'circle-radius': ['step', ['get', 'point_count'], 13, 10, 16, 50, 19] } },
+        { id: 'cluster-n', type: 'symbol', source: 'actsN', maxzoom: groupZoom, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#f0f0f0' } },
+        { id: 'pin-glow0', type: 'circle', source: 'acts', maxzoom: groupZoom, filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'pin']], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.25, 'circle-radius': 12, 'circle-blur': 0.7 } },
+        { id: 'pin0', type: 'circle', source: 'acts', maxzoom: groupZoom, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['case', ['==', ['get', 'kind'], 'pin'], ['get', 'color'], rgb(169, 211, 126)], 'circle-radius': ['case', ['==', ['get', 'kind'], 'pin'], 6, 3.5], 'circle-stroke-color': '#131313', 'circle-stroke-width': 1.5 } },
+        { id: 'pin-glow', type: 'circle', source: 'pins', minzoom: groupZoom, filter: ['==', ['get', 'kind'], 'pin'], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.25, 'circle-radius': 12, 'circle-blur': 0.7 } },
+        { id: 'pin', type: 'circle', source: 'pins', minzoom: groupZoom, paint: { 'circle-color': ['case', ['==', ['get', 'kind'], 'pin'], ['get', 'color'], rgb(169, 211, 126)], 'circle-radius': ['case', ['==', ['get', 'kind'], 'pin'], 6, 3.5], 'circle-stroke-color': '#131313', 'circle-stroke-width': 1.5 } }
       ]
     };
   }
@@ -209,12 +212,12 @@
         await loadLib();
         const world = await loadWorld();
         map = new maplibregl.Map({
-          container: opts.el, style: style(world), center: [10, 30], zoom: 0.5, minZoom: -1, maxZoom: 17,
+          container: opts.el, style: style(world), center: [10, 30], zoom: 0.5, minZoom: 0, maxZoom: 17,
           attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false,
           fadeDuration: 150, maxTileCacheSize: 300
         });
         map.touchZoomRotate.disableRotation();
-        map.on('load', () => { refresh(); fitAll(false); });
+        map.on('load', () => { setGroupZoom(groupZoom); refresh(); fitAll(false); });
         map.on('click', onTap);
         for (const l of ['cluster', 'pin0', 'pin', 'route']) {
           map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -228,7 +231,7 @@
       const hits = map.queryRenderedFeatures(box, { layers: ['cluster', 'pin0', 'pin', 'route'] });
       const cl = hits.find(h => h.layer.id === 'cluster');
       if (cl) {
-        map.getSource('acts').getClusterExpansionZoom(cl.properties.cluster_id).then(z => map.easeTo({ center: cl.geometry.coordinates, zoom: Math.max(GROUP_MAX + 0.6, Math.min(z + 0.3, 14)), duration: 600 }));
+        map.getSource('acts').getClusterExpansionZoom(cl.properties.cluster_id).then(z => map.easeTo({ center: cl.geometry.coordinates, zoom: Math.max(groupZoom + 0.6, Math.min(z + 0.3, 14)), duration: 600 }));
         return;
       }
       const h = hits.find(h => h.layer.id === 'pin' || h.layer.id === 'pin0') || hits.find(h => h.layer.id === 'route');
@@ -271,7 +274,16 @@
       map.fitBounds([[w, s], [e, n]], { padding: { top: 120, bottom: 260, left: 50, right: 50 }, maxZoom: 13, duration: 1200 });
       select(wid);
     }
-    return { show, refresh, loadRoutes, fitAll, whole, flyTo, select, routeInfo: n => routeCache.get(n), forget: () => routeCache.forget(), get map() { return map; } };
+    function setGroupZoom(v) {
+      groupZoom = v;
+      try { localStorage.setItem('tl.groupZoom', String(v)); } catch (_) { }
+      if (!map || !map.getLayer('pin')) return;
+      // "Never": hide the bubble layers (a zoom range of 0 to 0 isn't honoured)
+      for (const id of GROUPED) { map.setLayerZoomRange(id, 0, Math.max(v, 0.01)); map.setLayoutProperty(id, 'visibility', v > 0 ? 'visible' : 'none'); }
+      for (const id of SINGLE) map.setLayerZoomRange(id, v, 24);
+      for (const id of ['acts', 'actsN']) map.getSource(id).setClusterOptions({ cluster: true, clusterRadius: 30, clusterMaxZoom: clusterMax() });
+    }
+    return { show, refresh, setGroupZoom, get groupZoom() { return groupZoom; }, loadRoutes, fitAll, whole, flyTo, select, routeInfo: n => routeCache.get(n), forget: () => routeCache.forget(), get map() { return map; } };
   }
 
   root.TL.globe = { Globe, parseGpx };
