@@ -1,0 +1,15 @@
+# Training Log
+
+A Windows app for logging training: workouts, heart rate, effort, time at each level (L1 to L5), rest days, routes on a globe, and charts by day, week, month and year.
+
+## Download
+
+Get the newest installer from **[Releases](https://github.com/Norse-dev/training-log/releases/latest)**: download `Training Log X.Y.msi` and open it.
+
+- Installs for your Windows user only (no admin needed), with a Start menu entry and an optional desktop shortcut.
+- Your workouts are kept in `Documents\Training Log`. Updating or uninstalling the app never touches them.
+- The app checks this page when it opens and offers new versions. You can turn that off in Settings.
+
+Windows may show "Windows protected your PC" because the installer isn't code-signed. Click **More info** and then **Run anyway**.
+
+Town and city names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
