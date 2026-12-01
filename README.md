@@ -14,3 +14,7 @@ Download the newest installer from the **[releases folder](https://github.com/No
 Windows may show "Windows protected your PC" because the installer isn't code-signed. Click **More info** and then **Run anyway**.
 
 Town and city names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0). The street map on the Globe uses [OpenFreeMap](https://openfreemap.org/) tiles: © [OpenMapTiles](https://www.openmaptiles.org/), data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+## iPhone version (web app)
+The `docs` folder is Training Log for iPhone: a web app served by GitHub Pages at https://norse-dev.github.io/training-log/. Open it in Safari, sign in with the Microsoft account that holds your Training Log in OneDrive, then tap Share > Add to Home Screen.
+It has no server or storage of its own. It reads and writes the same `training-log.json`, `days-off.json` and `settings.json` in your OneDrive (`Documents/Training Log` or `Training Log`) through Microsoft Graph, merging changes by workout id like the PC app, and only overwrites a file if it is still the version it read. Try it with sample data at https://norse-dev.github.io/training-log/?demo.
