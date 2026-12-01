@@ -11,7 +11,7 @@
   const totT = v => C.short(v >= 60 ? Math.round(v) : v);   // totals: no seconds once over an hour
   const fmtNum = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 
-  let auth = null, drive = null, store = null, me = null;
+  let auth = null, drive = null, store = null, me = null, globe = null;
   const ui = { tab: 'log', period: 'week', metric: 'time', open: null, gridYear: new Date().getFullYear(), sel: null };
   const cfg = () => store.state.settings;
 
@@ -86,6 +86,10 @@
   function start(key, who) {
     me = who;
     store = S.Store(drive, key);
+    globe = TL.globe.Globe({
+      el: $('#globeMap'), accountKey: key, getStore: () => store, getDrive: () => drive, card: globeCard,
+      onCount: n => { const m = $('#globeMsg'); m.hidden = n > 0; m.textContent = 'No workouts with a GPS route or a location yet. Attach GPX files or set a location in the PC app and they appear here.'; }
+    });
     show('app');
     render();
     if (!store.state.lastSync) setSync('busy', 'Loading…');
@@ -104,6 +108,7 @@
       await store.sync();
       banner(null);
       setSync('ok', 'Synced');
+      if (ui.tab === 'globe') { globe.refresh(); globe.loadRoutes().catch(() => { }); }
       $('#nofolder').hidden = true; if ($('#app').hidden) show('app');
     } catch (e) {
       if (e.noFolder) { show('nofolder'); return; }
@@ -310,6 +315,41 @@
       <div class="legend">${z.map((v, i) => `<span><i style="background:${zCol[i]}"></i>L${i + 1} <em>${C.short(v)}</em></span>`).join('')}</div>` : ''}`;
   }
 
+  // ---------- Globe tab ----------
+  function showGlobe() {
+    const m = $('#globeMsg');
+    globe.show().catch(e => { m.hidden = false; m.textContent = e.message || 'The map could not load.'; });
+    globe.refresh();
+  }
+  function globeCard(wid) {
+    const card = $('#globeCard');
+    const w = wid && C.workouts(store.state.entries).find(x => C.workoutId(x[0]) === wid);
+    if (!w) { card.hidden = true; return; }
+    const s = cfg(), e0 = w[0];
+    const mins = w.reduce((a, e) => a + (e.DurationMin || 0), 0), km = w.reduce((a, e) => a + (e.DistanceKm || 0), 0);
+    const d = C.parseDay(C.dayOf(e0));
+    const bits = [`${DOW[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`, C.short(mins)];
+    if (km > 0) bits.push(C.fmtDist(s, km));
+    let climb = 0; w.forEach(e => { const r = e.RouteFile && globe.routeInfo(e.RouteFile); if (r) climb += r.climb || 0; });
+    if (climb > 0) bits.push((s.Miles ? Math.round(climb * 3.28084) + ' ft' : climb + ' m') + ' climb');
+    if (km > 0 && mins > 0) { const sec = Math.round(mins * 60 / C.toDisplay(s, km)); bits.push(`${Math.floor(sec / 60)}:${C.pad(sec % 60)} /${C.unit(s)}`); }
+    const col = w.length > 1 ? '#f36e37' : C.activityColor(s, e0.Activity);
+    card.innerHTML = `<button class="x" id="gcX" aria-label="Close">×</button><div class="t"><i style="background:${col}"></i>${esc(workoutTitle(w))}</div>
+      <div class="s">${esc(bits.join(' · '))}</div>${e0.Place ? `<div class="s">${esc(e0.Place)}</div>` : ''}
+      <div class="row"><button class="btn primary grow" id="gcOpen">Open workout</button></div>`;
+    card.hidden = false;
+    $('#gcX').onclick = () => globe.select(null);
+    $('#gcOpen').onclick = () => openWorkout(wid);
+  }
+  function openActivities() {
+    const s = cfg();
+    const has = new Set();
+    for (const e of store.state.entries) if ((e.RouteFile && globe.routeInfo(e.RouteFile)) || (e.Lat != null && !s.RoutesOnly)) has.add(C.workoutId(e));
+    const list = C.workouts(store.state.entries).filter(w => has.has(C.workoutId(w[0])));
+    openSheet('Activities', list.length ? `<div class="act-list">${list.map(workoutRow).join('')}</div>` : '<div class="empty">No workouts with a GPS route or a location yet.</div>', null, '');
+    $$('#sheetBody [data-w]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); closeSheet(); globe.flyTo(b.dataset.w); }));
+  }
+
   // ---------- Settings tab ----------
   function renderSettings() {
     const s = cfg(), st = store.state;
@@ -323,10 +363,12 @@
   function render() {
     if (!store) return;
     $('#appTitle').textContent = C.appName(cfg());
-    for (const v of ['log', 'data', 'settings']) $('#view-' + v).hidden = ui.tab !== v;
+    for (const v of ['log', 'data', 'globe', 'settings']) $('#view-' + v).hidden = ui.tab !== v;
+    document.body.classList.toggle('globe-on', ui.tab === 'globe');
     $$('.tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
     if (ui.tab === 'log') renderLog();
     else if (ui.tab === 'data') renderData();
+    else if (ui.tab === 'globe') showGlobe();
     else renderSettings();
   }
 
@@ -335,7 +377,7 @@
   function openSheet(title, bodyHtml, onSave, saveLabel = 'Save') {
     $('#sheetTitle').textContent = title;
     $('#sheetBody').innerHTML = bodyHtml;
-    $('#sheetSave').textContent = saveLabel;
+    $('#sheetSave').textContent = saveLabel; $('#sheetSave').style.visibility = saveLabel ? '' : 'hidden';
     $('#sheetWrap').hidden = false;
     $('#sheetBody').scrollTop = 0;
     document.body.style.overflow = 'hidden';
@@ -466,7 +508,7 @@
       const cp = $('#clrPlace'); if (cp) cp.onclick = () => { collect(); place = null; paint(); };
       const del = $('#delW'); if (del) del.onclick = () => {
         if (!confirm('Delete this workout?')) return;
-        store.deleteWorkout(orig.map(e => e.Id)); closeSheet(); toast('Workout deleted.'); render(); doSync(true);
+        store.deleteWorkout(orig.map(e => e.Id)); closeSheet(); toast('Workout deleted.'); render(); if (globe) globe.refresh(); doSync(true);
       };
       $('#fDate').onchange = () => { curDay = $('#fDate').value || curDay; };
     }
@@ -497,7 +539,7 @@
       store.putWorkout(orig.map(e => e.Id), legs);
       closeSheet();
       toast(orig.length ? 'Workout updated.' : 'Workout saved.');
-      render(); doSync(true);
+      render(); if (globe) globe.refresh(); doSync(true);
     }
     paint();
   }
@@ -523,7 +565,7 @@
     paintK();
     if (orig) $('#delD').onclick = () => {
       if (!confirm('Delete this ' + (kind === 'Off' ? 'off day' : 'rest day') + '?')) return;
-      store.deleteDay(orig.Id); closeSheet(); toast('Deleted.'); render(); doSync(true);
+      store.deleteDay(orig.Id); closeSheet(); toast('Deleted.'); render(); if (globe) globe.refresh(); doSync(true);
     };
     function save() {
       const day = $('#fDate').value;
@@ -533,7 +575,7 @@
       let tags = (d.Tags || []).filter(t => t.toLowerCase() !== 'sick'); if (sick) tags.push('Sick');
       Object.assign(d, { Date: day + 'T00:00:00', Kind: kind, Tags: tags.length ? tags : null, Notes: $('#dNotes').value.trim() });
       store.putDay(d);
-      closeSheet(); toast((kind === 'Off' ? 'Off day' : 'Rest day') + ' saved.'); render(); doSync(true);
+      closeSheet(); toast((kind === 'Off' ? 'Off day' : 'Rest day') + ' saved.'); render(); if (globe) globe.refresh(); doSync(true);
     }
   }
 
@@ -551,18 +593,20 @@
     const m = ev.target.closest('#metricSeg button'); if (m) { ui.metric = m.dataset.v; renderChart(); return; }
   });
   $('#sheetCancel').onclick = closeSheet;
-  $('#sheetSave').onclick = () => sheet && sheet.onSave();
+  $('#sheetSave').onclick = () => sheet && sheet.onSave && sheet.onSave();
+  $('#btnActs').onclick = openActivities;
+  $('#btnWhole').onclick = () => globe.whole();
   $('#syncPill').onclick = () => { lastAuto = 0; doSync(true); };
   $('#btnSyncNow').onclick = () => doSync(true);
   $('#btnSignIn').onclick = () => auth.signIn();
   $('#btnSignOut').onclick = () => {
     if (!confirm('Sign out? The copy of your log on this phone is removed. Your log in OneDrive is not touched.')) return;
     if (store && store.pending && !confirm('Some changes have not reached OneDrive yet and will be lost. Sign out anyway?')) return;
-    if (store) store.forget();
+    if (store) store.forget(); if (globe) globe.forget();
     if (auth) auth.signOut(); else location.reload();
   };
   $('#btnRetryFolder').onclick = () => { show('app'); doSync(true); };
-  $('#btnNewFolder').onclick = () => { store.useFolder(S.FOLDERS[0]); show('app'); render(); doSync(true); toast('New log in OneDrive › Documents › Training Log.'); };
+  $('#btnNewFolder').onclick = () => { store.useFolder(S.FOLDERS[0]); show('app'); render(); if (globe) globe.refresh(); doSync(true); toast('New log in OneDrive › Documents › Training Log.'); };
   $('#btnOtherAccount').onclick = () => { if (store) store.forget(); auth ? auth.signOut() : location.reload(); };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
