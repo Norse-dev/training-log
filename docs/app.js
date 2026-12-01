@@ -69,6 +69,8 @@
     const demo = /[?&]demo\b/.test(location.search);
     if (demo) {
       drive = S.DemoDrive(); window.__demoDrive = drive;
+      // the sample data is made fresh each time, so don't reuse a phone copy from an earlier visit
+      try { for (const k of ['tl.data.demo', 'tl.routes.demo']) localStorage.removeItem(k); } catch (_) { }
       return start('demo', { displayName: 'Demo account', userPrincipalName: 'Sample data, nothing is saved' });
     }
     try {
