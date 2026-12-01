@@ -1,7 +1,7 @@
 {
-  "version": "2.28",
-  "file": "Training Log 2.28.msi",
-  "size": 2212864,
-  "sha256": "2203d430fb5c905d435853cfadf44a8bdf6e4c8eecf466307bba46ed3f9d0b0a",
-  "notes": "- The map no longer shows buildings.\n- The map shows everywhere with water, land, main roads and town names. Small streets and paths show only around places you've done workouts.\n- No outline around those areas: the street detail fades smoothly into the simpler map."
+  "version": "2.29",
+  "file": "Training Log 2.29.msi",
+  "size": 2216448,
+  "sha256": "8c3322e1cc5a07dcd16e21f038518eb8882581e7cb1d440cda36cf1b50f6cd1d",
+  "notes": "- The detailed map now follows the shape of each GPS track, with padding around it. Workouts with only a place get a circle of the same size.\n- Settings > Globe and levels: set how far the detailed map reaches (2 miles to start).\n- Settings: hide small roads on the map.\n- Settings: hide workouts without GPS, so the Globe shows only GPS tracks (no location pins or numbered bubbles).\n- Settings: level seconds. L1 to L5 get a minutes box and a seconds box.\n- The map is much smoother when dragging, zooming and flying. The sharp map is drawn in the background."
 }
