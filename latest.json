@@ -1,7 +1,7 @@
 {
-  "version": "2.26",
-  "file": "Training Log 2.26.msi",
-  "size": 2211328,
-  "sha256": "9f26051b8263df4fb671ce2549952088078c92305685de57c850484e17759d8a",
-  "notes": "- The detailed street map now shows only around places you've worked out (your routes and location pins). Everywhere else keeps the dotted globe.\n- Motorways and interstates are the same gray as other roads.\n- Log a session has a seconds box for duration. Times with seconds show as 45m30s, and pace uses them.\n- Clicking into a number box selects the number, so typing replaces it."
+  "version": "2.27",
+  "file": "Training Log 2.27.msi",
+  "size": 2211840,
+  "sha256": "b1dbfee33ef71f0d92a74823de84457b70a52d8a3185867e597b8151873cc41a",
+  "notes": "- The map no longer shows buildings.\n- The map shows everywhere again with water, land, main roads and town names. Small streets and paths only appear around places you've worked out."
 }
