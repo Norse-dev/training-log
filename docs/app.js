@@ -354,12 +354,8 @@
   }
 
   // ---------- Settings tab ----------
-  // slider stops: the map zoom below which pins are grouped
-  const GROUP_STOPS = [0, 1, 3, 5, 7, 10], GROUP_NAMES = ['Never', 'Globe', 'Continent', 'Country', 'State', 'City'];
-  const groupIndex = z => { let best = 0; GROUP_STOPS.forEach((v, i) => { if (Math.abs(v - z) < Math.abs(GROUP_STOPS[best] - z)) best = i; }); return best; };
   function renderSettings() {
     const s = cfg(), st = store.state;
-    const gi = groupIndex(globe.groupZoom); $('#groupZoom').value = gi; $('#groupName').textContent = GROUP_NAMES[gi];
     $('#acctName').textContent = me.displayName || '';
     $('#acctMail').textContent = me.userPrincipalName || '';
     $('#folderLine').textContent = st.folder ? 'OneDrive › ' + st.folder.split('/').join(' › ') : 'Not found yet';
@@ -602,7 +598,6 @@
   $('#sheetCancel').onclick = closeSheet;
   $('#sheetSave').onclick = () => sheet && sheet.onSave && sheet.onSave();
   $('#btnActs').onclick = openActivities;
-  $('#groupZoom').oninput = e => { const i = +e.target.value; $('#groupName').textContent = GROUP_NAMES[i]; globe.setGroupZoom(GROUP_STOPS[i]); };
   $('#btnWhole').onclick = () => globe.whole();
   $('#syncPill').onclick = () => { lastAuto = 0; doSync(true); };
   $('#btnSyncNow').onclick = () => doSync(true);
