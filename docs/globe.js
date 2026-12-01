@@ -8,8 +8,8 @@
   // the street map fades in between these zooms, the dots and coastlines fade out (as on the PC)
   const IN0 = 2.6, IN1 = 5.2;
   const fadeIn = (max = 1) => ['interpolate', ['linear'], ['zoom'], IN0, 0, IN1, max];
-  // numbered bubbles only below this zoom; set with the slider in Settings (1 = whole globe, 0 = never)
-  let groupZoom = (() => { try { const v = parseFloat(localStorage.getItem('tl.groupZoom')); return isFinite(v) ? v : 1; } catch (_) { return 1; } })();
+  // numbered bubbles only when zoomed out further than this: halfway between continent (3) and country (5) level
+  let groupZoom = 4;
   const clusterMax = () => Math.max(1, Math.ceil(groupZoom));   // MapLibre treats 0 as "not set"
   const GROUPED = ['cluster-glow', 'cluster', 'cluster-n', 'pin-glow0', 'pin0'], SINGLE = ['pin-glow', 'pin'];
   const fadeOut = (max = 1) => ['interpolate', ['linear'], ['zoom'], IN0, max, IN1, 0];
@@ -276,7 +276,6 @@
     }
     function setGroupZoom(v) {
       groupZoom = v;
-      try { localStorage.setItem('tl.groupZoom', String(v)); } catch (_) { }
       if (!map || !map.getLayer('pin')) return;
       // "Never": hide the bubble layers (a zoom range of 0 to 0 isn't honoured)
       for (const id of GROUPED) { map.setLayerZoomRange(id, 0, Math.max(v, 0.01)); map.setLayoutProperty(id, 'visibility', v > 0 ? 'visible' : 'none'); }
