@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 <canvas id="contours" aria-hidden="true"></canvas>
@@ -73,6 +73,16 @@
       <div class="card" id="fourCard"></div>
     </section>
 
+    <section class="view" id="view-globe" hidden>
+      <div id="globeMap"></div>
+      <div class="globe-tools">
+        <button class="pill" id="btnActs">Activities</button>
+        <button class="pill" id="btnWhole">Whole globe</button>
+      </div>
+      <div class="globe-msg" id="globeMsg" hidden></div>
+      <div class="globe-card" id="globeCard" hidden></div>
+    </section>
+
     <section class="view" id="view-settings" hidden>
       <div class="card">
         <h3>Account</h3>
@@ -90,20 +100,21 @@
       <div class="card">
         <h3>Units and workout types</h3>
         <div id="unitsLine"></div>
-        <p class="fine muted">These come from the PC app. Change them there in Settings and they follow here.</p>
+        <p class="fine muted">These come from the PC app. Change them there in Settings and they follow here. The Globe always hides small streets and paths.</p>
       </div>
       <div class="card">
         <h3>Add to Home Screen</h3>
         <p class="fine muted">In Safari, tap the Share button, then <b>Add to Home Screen</b>. Training Log then opens full screen like an app.</p>
       </div>
-      <p class="fine muted center-text">Training Log for iPhone 1.0</p>
+      <p class="fine muted center-text">Training Log for iPhone 1.1</p>
     </section>
   </main>
 
   <nav class="tabs">
     <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Log</button>
-    <button class="plus" data-act="new-workout" aria-label="Log a session"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button data-tab="data"><svg viewBox="0 0 24 24"><path d="M6 19V11M12 19V5M18 19v-6"/></svg>Data</button>
+    <button class="plus" data-act="new-workout" aria-label="Log a session"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-tab="globe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg>Globe</button>
     <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</button>
   </nav>
 </div>
@@ -123,8 +134,9 @@
 <div id="toast" hidden></div>
 
 <script src="msal-browser.min.js"></script>
-<script src="core.js?v=1"></script>
-<script src="sync.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="core.js?v=2"></script>
+<script src="sync.js?v=2"></script>
+<script src="globe.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

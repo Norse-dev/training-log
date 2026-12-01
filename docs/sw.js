@@ -1,6 +1,6 @@
 // Keeps the app's own files on the phone so it opens without a connection. Never caches OneDrive data or sign-in.
-const CACHE = 'tl-shell-1';
-const SHELL = ['./', 'index.html', 'app.css?v=1', 'core.js?v=1', 'sync.js?v=1', 'app.js?v=1', 'msal-browser.min.js', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png'];
+const CACHE = 'tl-shell-2';
+const SHELL = ['./', 'index.html', 'app.css?v=2', 'core.js?v=2', 'sync.js?v=2', 'globe.js?v=2', 'app.js?v=2', 'world.json', 'msal-browser.min.js', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

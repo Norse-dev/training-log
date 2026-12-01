@@ -81,6 +81,19 @@
         if (st && st.url) { try { const r = await fetch(st.url, { cache: 'no-store' }); if (r.ok) return await r.text(); } catch (_) { } }
         return (await call('GET', `/me/drive/root:/${enc(folder + '/' + name)}:/content`)).text();
       },
+      /** GPX files in the Routes folder: [{name, eTag, url}]. */
+      async listRoutes(folder) {
+        const out = [];
+        let url = `/me/drive/root:/${enc(folder + '/Routes')}:/children?$select=name,eTag,size,@microsoft.graph.downloadUrl&$top=500`;
+        try {
+          while (url) {
+            const j = await (await call('GET', url)).json();
+            for (const x of j.value) if (/\.gpx$/i.test(x.name)) out.push({ name: x.name, eTag: x.eTag, url: x['@microsoft.graph.downloadUrl'] });
+            url = j['@odata.nextLink'] || null;
+          }
+        } catch (e) { if (e.status !== 404) throw e; }
+        return out;
+      },
       /** Writes only if the file is still the version we read (eTag); otherwise throws status 412. */
       async write(folder, name, text, eTag) {
         const q = eTag ? '' : '?@microsoft.graph.conflictBehavior=fail';
@@ -102,6 +115,9 @@
     const list = [];
     const acts = [['Run', 45, 9, 5], ['Ride', 90, 40, 6], ['Swim', 40, 2, 5], ['Strength', 35, null, 6], ['Run', 70, 14, 4], ['Classic Ski', 100, 22, 5]];
     for (let d = 1; d < 300; d++) if ((d * 7) % 10 < 6) { const a = acts[d % acts.length]; list.push(E(d, a[0], a[1] + (d % 5) * 5, a[2], a[3] + (d % 3) - 1, d % 9 === 0 ? { Tags: ['Interval'], AvgHr: 152, MaxHr: 178, Zones: [10, 15, 10, 8, 2] } : null)); }
+    list.push(E(3, 'Run', 48, 10.2, 5, { RouteFile: 'sample-route.gpx' }));
+    list.push(E(5, 'Ride', 120, 52, 6, { Place: 'London, GB', Lat: 51.5074, Lon: -0.1278 }), E(9, 'Swim', 45, 2.2, 5, { Place: 'Bergen, NO', Lat: 60.3913, Lon: 5.3221 }),
+      E(12, 'Run', 50, 10, 5, { Place: 'Oslo, NO', Lat: 59.9139, Lon: 10.7522 }), E(19, 'Hike', 200, 14, 4, { Place: 'Trondheim, NO', Lat: 63.4305, Lon: 10.3951 }));
     const b = id(); list.push(E(0, 'Ride', 60, 30, 6, { BrickId: b, Leg: 1, Tags: ['Brick'] }), E(0, 'Run', 20.5, 4.2, 7, { BrickId: b, Leg: 2, Tags: ['Brick'] }));
     files['Documents/Training Log/training-log.json'] = C.serialize(list);
     files['Documents/Training Log/days-off.json'] = C.serialize([{ Id: id(), Date: C.dayKey(C.addDays(t, -2)) + 'T00:00:00', Kind: 'Off', Tags: ['Sick'], Notes: 'Cold' }]);
@@ -113,7 +129,8 @@
       async me() { return { displayName: 'Demo', userPrincipalName: 'demo@example.com' }; },
       async findFolder() { await wait(); return 'Documents/Training Log'; },
       async stat(f, name) { await wait(); const k = f + '/' + name; return k in files ? { eTag: etags[k] } : null; },
-      async read(f, name) { return files[f + '/' + name]; },
+      async read(f, name, st) { if (st && st.url) return (await fetch(st.url)).text(); return files[f + '/' + name]; },
+      async listRoutes() { return [{ name: 'sample-route.gpx', eTag: 'r1', url: 'demo/sample-route.gpx' }]; },
       async write(f, name, text, eTag) {
         await wait(); const k = f + '/' + name;
         if ((k in files) ? etags[k] !== eTag : !!eTag) throw new HttpError(412);
