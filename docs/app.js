@@ -92,6 +92,7 @@
       el: $('#globeMap'), accountKey: key, getStore: () => store, getDrive: () => drive, card: globeCard,
       onCount: n => { const m = $('#globeMsg'); m.hidden = n > 0; m.textContent = 'No workouts with a GPS route or a location yet. Attach GPX files or set a location in the PC app and they appear here.'; }
     });
+    if (key === 'demo') window.__tlGlobe = globe;
     show('app');
     render();
     if (!store.state.lastSync) setSync('busy', 'Loading…');

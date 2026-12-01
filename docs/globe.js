@@ -8,6 +8,7 @@
   // the street map fades in between these zooms, the dots and coastlines fade out (as on the PC)
   const IN0 = 2.6, IN1 = 5.2;
   const fadeIn = (max = 1) => ['interpolate', ['linear'], ['zoom'], IN0, 0, IN1, max];
+  const GROUP_MAX = 1;   // numbered bubbles only below this zoom (whole globe and further out)
   const fadeOut = (max = 1) => ['interpolate', ['linear'], ['zoom'], IN0, max, IN1, 0];
 
   let libPromise = null;
@@ -99,9 +100,11 @@
         omt: { type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' },
         dots: { type: 'geojson', data: world.dots }, coast: { type: 'geojson', data: world.coast }, grat: { type: 'geojson', data: world.grat },
         routes: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, lineMetrics: false },
-        acts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 0 },
+        acts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 1 },
         // the same clusters again, only for the numbers: if the label font can't load, the bubbles still show
-        actsN: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 0 }
+        actsN: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 1 },
+        // every workout on its own, used from zoom 1 in (bubbles only at the farthest zoom, as William asked)
+        pins: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
       },
       layers: [
         // ocean at globe scale, land colour once the street map takes over (water is drawn on it)
@@ -131,11 +134,13 @@
         // workouts
         { id: 'route-glow', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 3, 12, 9], 'line-opacity': 0.18, 'line-blur': 2 } },
         { id: 'route', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1.4, 12, 3.2, 16, 4.5], 'line-opacity': 0.92 } },
-        { id: 'cluster-glow', type: 'circle', source: 'acts', filter: ['has', 'point_count'], paint: { 'circle-color': '#7c6ce0', 'circle-opacity': 0.25, 'circle-radius': ['step', ['get', 'point_count'], 20, 10, 24, 50, 28], 'circle-blur': 0.6 } },
-        { id: 'cluster', type: 'circle', source: 'acts', filter: ['has', 'point_count'], paint: { 'circle-color': rgb(36, 34, 48), 'circle-stroke-color': rgb(240, 240, 240, 0.8), 'circle-stroke-width': 1.2, 'circle-radius': ['step', ['get', 'point_count'], 13, 10, 16, 50, 19] } },
-        { id: 'cluster-n', type: 'symbol', source: 'actsN', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#f0f0f0' } },
-        { id: 'pin-glow', type: 'circle', source: 'acts', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'pin']], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.25, 'circle-radius': 12, 'circle-blur': 0.7 } },
-        { id: 'pin', type: 'circle', source: 'acts', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['case', ['==', ['get', 'kind'], 'pin'], ['get', 'color'], rgb(169, 211, 126)], 'circle-radius': ['case', ['==', ['get', 'kind'], 'pin'], 6, 3.5], 'circle-stroke-color': '#131313', 'circle-stroke-width': 1.5 } }
+        { id: 'cluster-glow', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['has', 'point_count'], paint: { 'circle-color': '#7c6ce0', 'circle-opacity': 0.25, 'circle-radius': ['step', ['get', 'point_count'], 20, 10, 24, 50, 28], 'circle-blur': 0.6 } },
+        { id: 'cluster', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['has', 'point_count'], paint: { 'circle-color': rgb(36, 34, 48), 'circle-stroke-color': rgb(240, 240, 240, 0.8), 'circle-stroke-width': 1.2, 'circle-radius': ['step', ['get', 'point_count'], 13, 10, 16, 50, 19] } },
+        { id: 'cluster-n', type: 'symbol', source: 'actsN', maxzoom: GROUP_MAX, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#f0f0f0' } },
+        { id: 'pin-glow0', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'pin']], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.25, 'circle-radius': 12, 'circle-blur': 0.7 } },
+        { id: 'pin0', type: 'circle', source: 'acts', maxzoom: GROUP_MAX, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['case', ['==', ['get', 'kind'], 'pin'], ['get', 'color'], rgb(169, 211, 126)], 'circle-radius': ['case', ['==', ['get', 'kind'], 'pin'], 6, 3.5], 'circle-stroke-color': '#131313', 'circle-stroke-width': 1.5 } },
+        { id: 'pin-glow', type: 'circle', source: 'pins', minzoom: GROUP_MAX, filter: ['==', ['get', 'kind'], 'pin'], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.25, 'circle-radius': 12, 'circle-blur': 0.7 } },
+        { id: 'pin', type: 'circle', source: 'pins', minzoom: GROUP_MAX, paint: { 'circle-color': ['case', ['==', ['get', 'kind'], 'pin'], ['get', 'color'], rgb(169, 211, 126)], 'circle-radius': ['case', ['==', ['get', 'kind'], 'pin'], 6, 3.5], 'circle-stroke-color': '#131313', 'circle-stroke-width': 1.5 } }
       ]
     };
   }
@@ -170,7 +175,7 @@
     function refresh() {
       if (!map || !map.getSource('routes')) return;
       const f = features();
-      map.getSource('routes').setData(f.routes); map.getSource('acts').setData(f.acts); map.getSource('actsN').setData(f.acts);
+      map.getSource('routes').setData(f.routes); map.getSource('acts').setData(f.acts); map.getSource('actsN').setData(f.acts); map.getSource('pins').setData(f.acts);
       opts.onCount && opts.onCount(f.acts.features.length);
     }
     /** Downloads GPX files used by workouts that aren't on the phone yet (or changed). */
@@ -211,7 +216,7 @@
         map.touchZoomRotate.disableRotation();
         map.on('load', () => { refresh(); fitAll(false); });
         map.on('click', onTap);
-        for (const l of ['cluster', 'pin', 'route']) {
+        for (const l of ['cluster', 'pin0', 'pin', 'route']) {
           map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
           map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
         }
@@ -220,13 +225,13 @@
     }
     function onTap(ev) {
       const pad = 10, box = [[ev.point.x - pad, ev.point.y - pad], [ev.point.x + pad, ev.point.y + pad]];
-      const hits = map.queryRenderedFeatures(box, { layers: ['cluster', 'pin', 'route'] });
+      const hits = map.queryRenderedFeatures(box, { layers: ['cluster', 'pin0', 'pin', 'route'] });
       const cl = hits.find(h => h.layer.id === 'cluster');
       if (cl) {
-        map.getSource('acts').getClusterExpansionZoom(cl.properties.cluster_id).then(z => map.easeTo({ center: cl.geometry.coordinates, zoom: Math.min(Math.max(z, 1.2) + 0.3, 14), duration: 600 }));
+        map.getSource('acts').getClusterExpansionZoom(cl.properties.cluster_id).then(z => map.easeTo({ center: cl.geometry.coordinates, zoom: Math.max(GROUP_MAX + 0.6, Math.min(z + 0.3, 14)), duration: 600 }));
         return;
       }
-      const h = hits.find(h => h.layer.id === 'pin') || hits.find(h => h.layer.id === 'route');
+      const h = hits.find(h => h.layer.id === 'pin' || h.layer.id === 'pin0') || hits.find(h => h.layer.id === 'route');
       if (h) { select(h.properties.wid); return; }
       select(null);
     }
