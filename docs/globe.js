@@ -99,9 +99,9 @@
         omt: { type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' },
         dots: { type: 'geojson', data: world.dots }, coast: { type: 'geojson', data: world.coast }, grat: { type: 'geojson', data: world.grat },
         routes: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, lineMetrics: false },
-        acts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 2 },
+        acts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 0 },
         // the same clusters again, only for the numbers: if the label font can't load, the bubbles still show
-        actsN: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 2 }
+        actsN: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 30, clusterMaxZoom: 0 }
       },
       layers: [
         // ocean at globe scale, land colour once the street map takes over (water is drawn on it)
@@ -223,7 +223,7 @@
       const hits = map.queryRenderedFeatures(box, { layers: ['cluster', 'pin', 'route'] });
       const cl = hits.find(h => h.layer.id === 'cluster');
       if (cl) {
-        map.getSource('acts').getClusterExpansionZoom(cl.properties.cluster_id).then(z => map.easeTo({ center: cl.geometry.coordinates, zoom: Math.min(Math.max(z, 3.2) + 0.3, 14), duration: 600 }));
+        map.getSource('acts').getClusterExpansionZoom(cl.properties.cluster_id).then(z => map.easeTo({ center: cl.geometry.coordinates, zoom: Math.min(Math.max(z, 1.2) + 0.3, 14), duration: 600 }));
         return;
       }
       const h = hits.find(h => h.layer.id === 'pin') || hits.find(h => h.layer.id === 'route');
