@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training Log</title>
+<meta name="description" content="Log your training on your phone. Your log stays in your own OneDrive.">
+<meta name="theme-color" content="#131313">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training Log">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<canvas id="contours" aria-hidden="true"></canvas>
+
+<div id="boot" class="screen center"><div class="spinner"></div></div>
+
+<section id="signin" class="screen center" hidden>
+  <img src="icons/icon-192.png" alt="" class="hero-icon">
+  <h1>Training Log</h1>
+  <p class="muted">Your log stays in your own OneDrive. Sign in with the Microsoft account that holds your Training Log folder.</p>
+  <button class="btn primary wide" id="btnSignIn">Sign in with Microsoft</button>
+  <p class="fine muted" id="signinNote"></p>
+</section>
+
+<section id="nofolder" class="screen center" hidden>
+  <h1>No Training Log in this OneDrive</h1>
+  <p class="muted">Training Log looks for <b>Documents › Training Log</b> or <b>Training Log</b> in your OneDrive. If you use the PC app, make sure its data is in OneDrive (Settings › Your data in the app shows where), then try again.</p>
+  <button class="btn primary wide" id="btnRetryFolder">Try again</button>
+  <button class="btn wide" id="btnNewFolder">Start a new log in OneDrive</button>
+  <button class="btn ghost wide" id="btnOtherAccount">Use another account</button>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="title" id="appTitle">Training Log</div>
+    <button class="sync" id="syncPill" aria-live="polite"><span class="dot"></span><span id="syncText">Synced</span></button>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+
+  <main>
+    <section class="view" id="view-log">
+      <div class="row gap">
+        <button class="btn primary grow" data-act="new-workout">+ Log a session</button>
+        <button class="btn" data-act="new-day">Rest day</button>
+      </div>
+      <div class="weekline muted" id="weekLine"></div>
+      <div id="logList"></div>
+    </section>
+
+    <section class="view" id="view-data" hidden>
+      <div class="card" id="nowCard"></div>
+      <div class="card">
+        <div class="seg" id="periodSeg">
+          <button data-v="day">Day</button><button data-v="week" class="on">Week</button><button data-v="month">Month</button><button data-v="year">Year</button>
+        </div>
+        <div class="seg small" id="metricSeg">
+          <button data-v="time" class="on">Time</button><button data-v="distance">Distance</button><button data-v="sessions">Sessions</button><button data-v="load">Load</button>
+        </div>
+        <div class="chart-head"><div class="big" id="chartTotal"></div><div class="muted" id="chartSub"></div></div>
+        <div id="chart"></div>
+        <div id="chartDetail" class="detail"></div>
+        <div id="legend" class="legend"></div>
+      </div>
+      <div class="card" id="gridCard"></div>
+      <div class="card" id="fourCard"></div>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <div class="card">
+        <h3>Account</h3>
+        <div id="acctName"></div>
+        <div class="muted" id="acctMail"></div>
+        <button class="btn wide" id="btnSignOut">Sign out</button>
+      </div>
+      <div class="card">
+        <h3>Your data</h3>
+        <div id="folderLine"></div>
+        <div class="muted" id="lastSyncLine"></div>
+        <button class="btn wide" id="btnSyncNow">Sync now</button>
+        <p class="fine muted">Your workouts are read from and saved to your own OneDrive, the same files the PC app uses. A copy is kept on this phone so the app opens without a connection; changes made offline are saved the next time it syncs.</p>
+      </div>
+      <div class="card">
+        <h3>Units and workout types</h3>
+        <div id="unitsLine"></div>
+        <p class="fine muted">These come from the PC app. Change them there in Settings and they follow here.</p>
+      </div>
+      <div class="card">
+        <h3>Add to Home Screen</h3>
+        <p class="fine muted">In Safari, tap the Share button, then <b>Add to Home Screen</b>. Training Log then opens full screen like an app.</p>
+      </div>
+      <p class="fine muted center-text">Training Log for iPhone 1.0</p>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Log</button>
+    <button class="plus" data-act="new-workout" aria-label="Log a session"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-tab="data"><svg viewBox="0 0 24 24"><path d="M6 19V11M12 19V5M18 19v-6"/></svg>Data</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div id="sheetWrap" hidden>
+  <div class="backdrop"></div>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-bar">
+      <button class="link" id="sheetCancel">Cancel</button>
+      <div class="sheet-title" id="sheetTitle"></div>
+      <button class="link strong" id="sheetSave">Save</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="msal-browser.min.js"></script>
+<script src="core.js?v=1"></script>
+<script src="sync.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
